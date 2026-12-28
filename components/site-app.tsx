@@ -1,5 +1,6 @@
 'use client';
 import { Footer } from './site-footer';
+import { useShortlist } from './use-shortlist';
 import { CoastalNav } from './coastal-nav';
 import { useCustomerReadiness } from './customer-tools';
 import { Home } from './home-page';
@@ -18,16 +19,17 @@ import { ContactPage,AreasPage,PolicyPage } from './support-pages';
 export { Brand } from './brand';
 export function SiteApp({page,serviceId}:{page:string;serviceId?:string}){
   const {readiness} = useCustomerReadiness();
+  const shortlist = useShortlist(page);
   const accounts = !!readiness?.accountsAvailable;
   return <div className={'site site-page-'+page}>
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <CoastalNav page={page} accounts={accounts}/>
+    <CoastalNav quote={shortlist.href} page={page} accounts={accounts}/>
     <main id="main-content">
-      {page === 'home' ? <Home/> : <Suspense fallback={<div className="container t-loading" role="status">Loading Trios…</div>}>
-        {page==='moving'?<Moving tierId={serviceId}/>:page==='services'?<Services/>:page==='service'?<ServiceDetail id={serviceId||''}/>:page==='plans'?<Plans/>:page==='book'?<Booking/>:page==='portal'?<Portal/>:page==='planner'?<Planner/>:page==='contact'?<ContactPage accounts={accounts}/>:page==='areas'?<AreasPage/>:<PolicyPage page={page}/>}
+      {page === 'home' ? <Home shortlist={shortlist}/> : <Suspense fallback={<div className="container t-loading" role="status">Loading Trios…</div>}>
+        {page==='moving'?<Moving tierId={serviceId}/>:page==='services'?<Services shortlist={shortlist}/>:page==='service'?<ServiceDetail id={serviceId||''}/>:page==='plans'?<Plans/>:page==='book'?<Booking/>:page==='portal'?<Portal/>:page==='planner'?<Planner/>:page==='contact'?<ContactPage accounts={accounts}/>:page==='areas'?<AreasPage/>:<PolicyPage page={page}/>}
       </Suspense>}
     </main>
-    <Footer accounts={accounts}/>
+    <Footer quote={shortlist.href} accounts={accounts}/>
     <Toaster position="bottom-right" richColors closeButton/>
   </div>;
 }

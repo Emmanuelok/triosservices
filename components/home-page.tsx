@@ -1,36 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import type { Shortlist } from './use-shortlist';
 import { ArrowUpRight, ArrowRight, Plus, Check, MapPin, Phone, ChevronDown, Snowflake, CalendarDays } from 'lucide-react';
 import { AREAS, SERVICES, CONTACT, SEASON } from '@/lib/catalog';
-import { quoteURL, servicePath } from '@/lib/service-finder';
+import { servicePath } from '@/lib/service-finder';
 import { ServiceIcon } from './shared';
 import { PublicFAQ } from './public-care-tools';
 import { CinematicHero } from './cinematic-hero';
 
 const features = [
   {id:'snow', title:'Snow clearing', image:'/winter-hero.webp', text:'Driveways, walkways and ice control.'},
-  {id:'lawn', title:'Lawn & garden', image:'/summer-lawn.webp', text:'Mowing, edging and garden upkeep.'},
+  {id:'lawn', title:'Lawn care', image:'/summer-lawn.webp', text:'Mowing, edging and path cleanup.'},
   {id:'fall', title:'Fall cleanup', image:'/scenes/autumn.webp', text:'Leaf collection and garden cleanup.'},
   {id:'moving', title:'Moving services', image:'/moving-hero.webp', text:'From loading help to a full move.'},
 ];
 
-function QuickQuote() {
-  const [selected, setSelected] = useState<string[]>([]);
-  const [area, setArea] = useState('');
-  const toggle = (id: string) => setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev,id]);
+function QuickQuote({shortlist}:{shortlist: Shortlist}) {
+  const {selected, area, setArea, toggle, href} = shortlist;
   const options = SERVICES.filter(s => !selected.includes(s.id));
   return <section className="t-width t-section" id="care-for-every-season" aria-labelledby="find-heading">
     <div className="t-section-head">
       <div><div className="t-label">Our services</div><h2 id="find-heading">How can we help?</h2></div>
-      <a className="t-link" href="/services">View all {SERVICES.length} services <ArrowUpRight size={18}/></a>
+      <Link className="t-link" href="/services" prefetch={false}>View all {SERVICES.length} services <ArrowUpRight size={18}/></Link>
     </div>
     <div className="t-cards">{features.map(f => {
       const added = selected.includes(f.id);
       const item = SERVICES.find(s => s.id === f.id)!;
       return <article key={f.id} className="t-card">
         <a href={servicePath(f.id)}>
-          <div className="t-card-photo"><img loading="lazy" src={f.image} alt=""/>
+          <div className="t-card-photo"><Image fill sizes="(max-width: 1030px) 45vw, (max-width: 1700px) 21vw, 360px" src={f.image} alt=""/>
             <span><ServiceIcon name={item.icon} size={24}/></span>
           </div>
           <h3>{f.title}<ArrowUpRight size={22}/></h3>
@@ -50,7 +50,7 @@ function QuickQuote() {
         <label><span className="sr-only">Choose your community</span><MapPin size={19}/><select value={area} onChange={e=>setArea(e.target.value)}>
           <option value="">Your community</option>{AREAS.map(a => <option key={a}>{a}</option>)}
         </select><ChevronDown size={17}/></label>
-        <a className="t-btn" href={quoteURL(selected,area)}>Continue <ArrowRight size={18}/></a>
+        <a className="t-btn" href={href}>Continue <ArrowRight size={18}/></a>
       </div>
       {selected.length > 0 && <div className="t-picks">{selected.map(id => {
         const s = SERVICES.find(item=>item.id === id)!;
@@ -60,12 +60,12 @@ function QuickQuote() {
   </section>;
 }
 
-export function Home() {
+export function Home({shortlist}: {shortlist: Shortlist}) {
   return <div className="t-home">
-    <CinematicHero/>
-    <QuickQuote/>
+    <CinematicHero quote={shortlist.href}/>
+    <QuickQuote shortlist={shortlist}/>
     <section className="t-winter">
-      <img src="/films/trios-seasons-poster-v1.webp" loading="lazy" alt="A snowblower clearing a driveway near the coast"/>
+      <Image unoptimized width={1920} height={1080} src="/films/trios-seasons-poster-v1.webp" loading="lazy" alt="A snowblower clearing a driveway near the coast"/>
       <div className="t-winter-copy">
         <div className="t-label"><Snowflake size={19}/> Winter care</div>
         <h2>Start with your<br/><em>driveway.</em></h2>

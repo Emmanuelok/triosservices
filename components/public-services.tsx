@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, CheckCircle2, ChevronRight, ClipboardList, Layers, Leaf, MapPin, Search, SlidersHorizontal, Snowflake, X, Truck } from 'lucide-react';
 import { SERVICES, SEASON, snowEstimate, money } from '@/lib/catalog';
-import { cleanSelection, findServices, groups, quoteURL, servicePath } from '@/lib/service-finder';
+import { findServices, groups, servicePath } from '@/lib/service-finder';
+import type { Shortlist } from './use-shortlist';
+import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { ServiceIcon } from './shared';
 import { MovingFeatureBand } from './moving-public';
 import { PublicFAQ, SeasonalExplorer } from './public-care-tools';
@@ -53,35 +56,30 @@ function DiscoveryCard({ service: s, selected, onToggle }: { service: Service; s
 }
 function PlusIcon() { return <span className="public-plus-icon" aria-hidden="true">+</span>; }
 
-export function PublicServices() {
+// Isolate URL reads so the actual catalogue can be pre-rendered.
+function CatalogueQuery({apply}:{apply:(params:URLSearchParams)=>void}) {
+  const params = useSearchParams();
+  const update = useRef(apply);
+  useEffect(() => { update.current(new URLSearchParams(params.toString())); }, [params]);
+  return null;
+}
+
+export function PublicServices({shortlist}: {shortlist: Shortlist}) {
   const [category, setCategory] = useState('All services');
   const [search, setSearch] = useState('');
   const [scope, setScope] = useState('all');
-  const [selected, setSelected] = useState<string[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const {selected, toggle, clearSelection} = shortlist;
   const [group, setGroup] = useState('');
   const [showComparison, setShowComparison] = useState(false);
   const comparisonRef = useRef<HTMLElement>(null);
   useEffect(() => { if (showComparison && comparisonRef.current) { comparisonRef.current.focus({ preventScroll: true }); comparisonRef.current.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } }, [showComparison]);
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+  function applyQuery(params: URLSearchParams) {
     const season = params.get('season');
-    if (season && categories.includes(season)) setCategory(season);
+    setCategory(season && categories.includes(season) ? season : 'All services');
     setSearch((params.get('q') || '').slice(0,80));
     setGroup(groups.find(g => g.id === params.get('group'))?.id || '');
-    try {
-      const saved = JSON.parse(sessionStorage.getItem('trios-shortlist') || 'null');
-      if (saved?.until > Date.now()) setSelected(cleanSelection(saved.ids));
-    } catch { /* Storage is optional. */ }
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      if (!selected.length) sessionStorage.removeItem('trios-shortlist');
-      else sessionStorage.setItem('trios-shortlist', JSON.stringify({ids:selected,until:Date.now()+86400000}));
-    } catch { /* Keep working in memory. */ }
-  }, [loaded,selected]);
+    setScope('all');
+  }
   const family = groups.find(g => g.id === group);
   const filtered = findServices(search).filter(s => (!family || family.ids.includes(s.id)) &&
     (category === 'All services' || s.category === category) &&
@@ -90,12 +88,11 @@ export function PublicServices() {
     setCategory('All services'); setSearch(''); setGroup(''); setScope('all');
   }
   const selection = SERVICES.filter(s => selected.includes(s.id));
-  function toggle(id: string) { setSelected(current => current.includes(id) ? current.filter(x => x !== id) : [...current, id]); }
-  return <div className="public-upgrade"><PublicIntro eyebrow="Property care &amp; moving" title={family?.label || "Explore our services"}>Compare what’s included, then add the services you need to one quote request.</PublicIntro>
-    <div className="container public-discovery-body">{family && <button type="button" className="t-reset-group" onClick={resetFilters}>Show all services <X size={17}/></button>}<div className="public-discovery-toolbar"><label className="public-search"><Search size={23} /><input type="search" aria-label="Search services" maxLength={80} placeholder="Try grass cutting, snow removal or movers" value={search} onChange={e => setSearch(e.target.value)} /></label><label className="public-filter-select"><SlidersHorizontal size={21} /><span className="public-sr-only">Service type</span><select aria-label="Service type" value={scope} onChange={e => setScope(e.target.value)}><option value="all">All service types</option><option value="routine">Routine property care</option><option value="assessment">Assessment services</option></select></label></div><div className="public-filter-chips" aria-label="Filter by season">{categories.map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}</div><div className="public-results-line"><p role="status">{filtered.length} {filtered.length === 1 ? 'service' : 'services'}{category !== 'All services' ? ' for ' + category.toLowerCase() : ' across every season'}</p><span>Choose services to compare or request together.</span></div>
+  return <div className="public-upgrade"><Suspense fallback={null}><CatalogueQuery apply={applyQuery}/></Suspense><PublicIntro eyebrow="Property care &amp; moving" title={family?.label || "Explore our services"}>Compare what’s included, then add the services you need to one quote request.</PublicIntro>
+    <div className="container public-discovery-body">{family && <button type="button" className="t-reset-group" onClick={resetFilters}>Show all services <X size={17}/></button>}<div className="public-discovery-toolbar"><label className="public-search"><Search size={23} /><input type="search" aria-label="Search services" maxLength={80} placeholder="Search by service or task" value={search} onChange={e => setSearch(e.target.value)} /></label><label className="public-filter-select"><SlidersHorizontal size={21} /><span className="public-sr-only">Service type</span><select aria-label="Service type" value={scope} onChange={e => setScope(e.target.value)}><option value="all">All service types</option><option value="routine">Routine property care</option><option value="assessment">Assessment services</option></select></label></div><div className="public-filter-chips" aria-label="Filter by season">{categories.map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}</div><div className="public-results-line"><p role="status">{filtered.length} {filtered.length === 1 ? 'service' : 'services'}{category !== 'All services' ? ' for ' + category.toLowerCase() : search.trim() || family ? ' found' : ' across every season'}</p><span>Choose services to compare or request together.</span></div>
       <div className="public-discovery-grid">{filtered.map(s => <DiscoveryCard key={s.id} service={s} selected={selected.includes(s.id)} onToggle={() => toggle(s.id)} />)}</div>
       {!filtered.length && <div className="public-empty"><Search size={32} /><h2>No matching services.</h2><p>Try a broader task, another season or all service types.</p><button className="button outline" type="button" onClick={resetFilters}>Reset filters</button></div>}
-      {selection.length > 0 && <aside className="public-shortlist" aria-label="Your selected services"><div className="public-shortlist-heading"><span className="public-service-icon"><ClipboardList size={25} /></span><div><strong>{selection.length} {selection.length === 1 ? 'service' : 'services'} in your plan</strong><p>Refine the scope before submitting.</p></div></div><div className="public-shortlist-actions"><button className="button outline" type="button" aria-expanded={showComparison} onClick={() => setShowComparison(!showComparison)}>{showComparison ? 'Hide selection' : 'Review & compare'}</button><a className="button" href={quoteURL(selected)}>Get a quote <ArrowRight size={20} /></a><button type="button" className="public-clear-button" onClick={() => { setSelected([]); setShowComparison(false); }} aria-label="Clear selected services"><X size={23} /></button></div></aside>}
+      {selection.length > 0 && <aside className="public-shortlist" aria-label="Your selected services"><div className="public-shortlist-heading"><span className="public-service-icon"><ClipboardList size={25} /></span><div><strong>{selection.length} {selection.length === 1 ? 'service' : 'services'} in your plan</strong><p>Refine the scope before submitting.</p></div></div><div className="public-shortlist-actions"><button className="button outline" type="button" aria-expanded={showComparison} onClick={() => setShowComparison(!showComparison)}>{showComparison ? 'Hide selection' : 'Review & compare'}</button><a className="button" href={shortlist.href}>Get a quote <ArrowRight size={20} /></a><button type="button" className="public-clear-button" onClick={() => { clearSelection(); setShowComparison(false); }} aria-label="Clear selected services"><X size={23} /></button></div></aside>}
       {selection.length > 0 && showComparison && <section className="public-comparison" ref={comparisonRef} tabIndex={-1} aria-label="Compare selected services"><div className="public-section-heading"><div><div className="eyebrow">YOUR SELECTION</div><h2>A closer look.</h2></div><p>Compare frequency, included work and the details that need assessment. Remove any service you do not need.</p></div><div className="public-comparison-grid">{selection.map(s => <article key={s.id}><div className="public-comparison-title"><ServiceIcon name={s.icon} /><h3>{s.name}</h3><button type="button" onClick={() => toggle(s.id)} aria-label={'Remove ' + s.name}><X size={20} /></button></div><dl><div><dt>Typical frequency</dt><dd>{s.frequency}</dd></div><div><dt>Price basis</dt><dd>{s.price} {s.unit}</dd></div><div><dt>Work to agree</dt><dd>{s.includes.join(' · ')}</dd></div><div><dt>Scope to review</dt><dd>{s.scope}</dd></div></dl></article>)}</div></section>}
       <aside className="moving-service-entry"><Truck size={29} /><div><h2>Moving, with a plan.</h2><p>Compare four tiers, explore packing and settling-in options, and prepare a room-by-room inventory.</p></div><a className="button" href="/moving">Explore moving <ArrowUpRight size={21} /></a></aside><div className="public-scope-banner"><ClipboardList size={28} /><div><h3>A clear scope comes first.</h3><p>Assessment services need a review of access, method and availability. Specialist work is quoted separately or referred where appropriate.</p></div><a className="text-link" href="/terms">How requests work <ArrowUpRight size={20} /></a></div>
     </div><section className="container public-section"><PublicFAQ /></section></div>;
@@ -112,7 +109,7 @@ export function PublicServiceDetail({ id }: { id: string }) {
 
 const plans = [
   { id: 'winter', name: 'Winter Care', icon: Snowflake, kicker: 'A CLEARER START', description: 'A seasonal driveway plan with the access additions your home needs.', price: 'From $599', note: 'Per winter season · driveway reference', items: ['Seasonal driveway snowblowing', 'Optional walkways and steps', 'Optional salting and sanding', 'Priority and return visits by agreement'], href: '/book?plan=winter&service=snow' },
-  { id: 'annual', name: 'Four-Season Care', icon: Layers, kicker: 'ONE PROPERTY. ONE CONNECTED PLAN.', description: 'Bring your winter clearing, regular mowing and seasonal resets together.', price: 'Quoted for your home', note: 'Scope, frequency and seasons agreed together', items: ['Winter driveway clearing', 'Growing-season lawn mowing', 'Spring yard cleanup', 'Fall and leaf cleanup'], href: '/book?plan=annual', featured: true },
+  { id: 'annual', name: 'Four-Season Care', icon: Layers, kicker: 'ALL YEAR', description: 'Bring your winter clearing, regular mowing and seasonal resets together.', price: 'Quoted for your home', note: 'Scope, frequency and seasons agreed together', items: ['Winter driveway clearing', 'Growing-season lawn mowing', 'Spring yard cleanup', 'Fall and leaf cleanup'], href: '/book?plan=annual', featured: true },
   { id: 'lawn', name: 'Lawn Care', icon: Leaf, kicker: 'MORE TIME OUTSIDE', description: 'Regular mowing and edging, with garden care available by agreement.', price: 'Quoted for your lawn', note: 'Weekly or fortnightly visits', items: ['Lawn mowing and edge trimming', 'Obstacles trimmed around', 'Clippings cleared from paths', 'Optional garden and hedge care'], href: '/book?plan=lawn&service=lawn' },
 ];
 
@@ -123,7 +120,7 @@ export function PublicPlans() {
   const estimate = snowEstimate(size, salt);
   const services = ['snow', ...(salt ? ['ice'] : []), ...(walkway ? ['walkways'] : [])];
   const query = new URLSearchParams({ plan: 'winter', services: services.join(','), drivewaySize: size, salt: salt ? '1' : '0', walkway: walkway ? '1' : '0' });
-  return <div className="public-upgrade"><PublicIntro eyebrow="Seasonal plans" title="Choose a care plan">Compare winter, summer and year-round care. <a href="#winter-estimate" className="text-link">Estimate snow clearing <ArrowRight size={17}/></a></PublicIntro><div className="container public-plan-grid">{plans.map(plan => <article className={'public-plan-card' + (plan.featured ? ' public-plan-featured' : '')} key={plan.id}>{plan.featured && <span className="public-plan-ribbon">CARE THROUGH THE WHOLE YEAR</span>}<plan.icon size={34} strokeWidth={1.6} /><div className="eyebrow">{plan.kicker}</div><h2>{plan.name}</h2><p>{plan.description}</p><div className="public-plan-price"><strong>{plan.price}</strong><span>{plan.note}</span></div><ul className="public-checklist">{plan.items.map(item => <li key={item}><Check size={21} /><span>{item}</span></li>)}</ul><a className={'button full' + (plan.featured ? ' lime' : ' outline')} href={plan.href}>Build this plan <ArrowUpRight size={21} /></a></article>)}</div>
+  return <div className="public-upgrade"><PublicIntro eyebrow="Seasonal plans" title="Choose a care plan">Compare winter, summer and year-round care. <a href="#winter-estimate" className="text-link">Estimate snow clearing <ArrowRight size={17}/></a></PublicIntro><div className="container public-plan-grid">{plans.map(plan => <article className={'public-plan-card' + (plan.featured ? ' public-plan-featured' : '')} key={plan.id}>{plan.featured && <span className="public-plan-ribbon">YEAR-ROUND CARE</span>}<plan.icon size={34} strokeWidth={1.6} /><div className="eyebrow">{plan.kicker}</div><h2>{plan.name}</h2><p>{plan.description}</p><div className="public-plan-price"><strong>{plan.price}</strong><span>{plan.note}</span></div><ul className="public-checklist">{plan.items.map(item => <li key={item}><Check size={21} /><span>{item}</span></li>)}</ul><a className={'button full' + (plan.featured ? ' lime' : ' outline')} href={plan.href}>Build this plan <ArrowUpRight size={21} /></a></article>)}</div>
     <section className="container public-section"><MovingFeatureBand compact /></section>
     <section className="container public-section" id="winter-estimate"><div className="public-winter-estimator"><div className="public-estimator-form"><div className="eyebrow"><Snowflake size={23} />PLAN YOUR WINTER</div><h2>Estimate winter care</h2><p>Explore the seasonal reference price, then request a property assessment. Final dimensions, access and additions are confirmed in your quote.</p><fieldset><legend>Driveway category</legend><div className="public-size-options">{[['1', 'Single'], ['2', 'Double'], ['3', 'Triple'], ['large', 'Larger / unsure']].map(([value, label]) => <label key={value} data-selected={size === value}><input type="radio" name="driveway-size" value={value} checked={size === value} onChange={() => setSize(value)} /><span>{label}</span></label>)}</div></fieldset><fieldset><legend>Additional care to quote</legend><div className="public-estimator-addons"><label><input type="checkbox" checked={salt} onChange={e => setSalt(e.target.checked)} /><span><strong>Salting</strong><span>Seasonal reference where available.</span></span></label><label><input type="checkbox" checked={walkway} onChange={e => setWalkway(e.target.checked)} /><span><strong>Walkways & steps</strong><span>Quoted separately for your agreed access.</span></span></label></div></fieldset></div><aside className="public-estimator-summary"><span className="public-kicker">WINTER REFERENCE</span><h3 aria-live="polite">{estimate === null ? 'Let’s assess it.' : money(estimate)}</h3><p>{estimate === null ? 'Ask us for a price based on your driveway and access.' : 'Seasonal driveway reference' + (salt ? ' with salting.' : '.')}</p><div className="public-estimator-season"><CalendarIcon /><span>{SEASON}</span></div><dl><div><dt>Driveway</dt><dd>{size === '1' ? 'Single' : size === '2' ? 'Double' : size === '3' ? 'Triple' : 'Larger / unsure'}</dd></div><div><dt>Salting</dt><dd>{salt ? 'Requested' : 'Not selected'}</dd></div><div><dt>Walkways</dt><dd>{walkway ? 'Quote requested' : 'Not selected'}</dd></div></dl><p className="public-note">Additional work, applicable tax and payment arrangements are set out in the final quote. This is not a confirmed total or route reservation.</p><a className="button lime full" href={'/book?' + query.toString()}>Continue with these choices <ArrowRight size={20} /></a></aside></div></section>
     <section className="container public-no-top public-section"><div className="public-section-heading"><div><div className="eyebrow">COMPARE YOUR STARTING POINT</div><h2>Choose what fits.</h2></div><p>Every plan is tailored. These are the core services to discuss in your property assessment.</p></div><div className="public-table-scroll" tabIndex={0} role="region" aria-label="Seasonal plan comparison, scroll horizontally on smaller screens"><table className="public-plan-table"><thead><tr><th scope="col">Included in your request</th><th scope="col">Winter Care</th><th scope="col">Four-Season Care</th><th scope="col">Lawn Care</th></tr></thead><tbody>{[['Driveway snowblowing', 'Core service', 'Core service', 'Add by agreement'], ['Growing-season mowing', 'Add by agreement', 'Core service', 'Core service'], ['Spring & fall cleanup', 'Add by agreement', 'Core service', 'Add by agreement'], ['Walkways, salting & garden care', 'Optional additions', 'Optional additions', 'Optional additions'], ['Scope, price & timing', 'Confirmed in quote', 'Confirmed in quote', 'Confirmed in quote']].map(row => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th key={index} scope="row">{cell}</th> : <td key={index}>{cell}</td>)}</tr>)}</tbody></table></div></section>

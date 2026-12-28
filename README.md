@@ -22,6 +22,14 @@ Property-care and moving platform for St. John’s, Newfoundland and Labrador. N
 - Private moving workspaces with transport confirmation, sequential move-day stages, inventory accountability, completion gates and shared updates. Version checks and a single PostgreSQL transaction keep the moving record, visit status and customer event consistent.
 - Owner moving CSV export and destination-aware private calendar downloads. Public tier selection never confirms a crew, vehicle, date or price.
 
+## Guest enquiries
+
+The public site works with no account connection. Select services on the homepage or in the catalogue, check the winter estimate or use the planner. The service shortlist in a browser tab contains service IDs and a community only. The quote form keeps its own scoped draft and clears the intake query after a successful local save.
+
+A customer reviews the draft and chooses phone or email. A mail link opens the customer’s own email software. It never confirms delivery. Above the 1,800-character encoded link limit, the customer can copy or download the complete request and paste or attach it. The contact page also provides a copy option. No account, database or mail-provider change is required for this flow. The existing authenticated submission path remains gated by the readiness check.
+
+The seasonal image and font record is in [docs/coastal-seasons.json](docs/coastal-seasons.json). The older [film record](docs/cinematic-home-production.json) documents the original footage. The current homepage loads it only when requested.
+
 ## Local development
 
 Use Node.js 22.13 or newer. Run `npm ci`, copy `.env.example` to `.env.local`, fill the dedicated project's values, then run `npm run dev`.
@@ -40,7 +48,7 @@ Moving Help uses customer-arranged transport. Other tiers request reviewed trans
 
 ## Vercel activation
 
-The existing Vercel project is `triosservices`, published at `https://triosservices.vercel.app`. Connect `Emmanuelok/triosservices` in that project's Git settings to enable deployments from GitHub; publishing source through the deployment API does not establish the Git integration. Keep the Next.js framework preset and the repository root. The repository includes `vercel.json`; no Cloudflare build is required.
+The Vercel project serving [triosservices.com](https://triosservices.com) is `triosservices-f1e1`, linked to `Emmanuelok/triosservices`. Verify the branch preview and the GitHub checks before releasing from main. Keep the Next.js framework preset and the repository root. The repository includes `vercel.json`; no Cloudflare build is required.
 
 Before opening online accounts to customers:
 

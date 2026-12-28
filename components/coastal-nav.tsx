@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Phone, Search, UserRound } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -38,7 +39,7 @@ function ServiceMenu({ current }: { current: boolean }) {
     <div className="t-dropdown">
       <div className="t-menu-head">
         <form action="/services" role="search"><Search size={19} /><input name="q" value={query} onChange={e => setQuery(e.target.value)} type="search" placeholder="Search services" aria-label="Search all services" maxLength={80} /></form>
-        <a href="/services">All {SERVICES.length} services <ArrowRight size={17} /></a>
+        <Link href="/services" prefetch={false} onClick={()=>{if(root.current)root.current.open=false;}}>All {SERVICES.length} services <ArrowRight size={17} /></Link>
       </div>
       {query.trim() ? <div className="t-menu-list">
         {found.map(s => <a href={servicePath(s.id)} key={s.id}><ServiceIcon name={s.icon} size={20}/>{s.name}</a>)}
@@ -52,7 +53,7 @@ function ServiceMenu({ current }: { current: boolean }) {
   </details>;
 }
 
-export function CoastalNav({page, accounts}: {page: string; accounts: boolean}) {
+export function CoastalNav({page, accounts, quote}: {page: string; accounts: boolean; quote:string}) {
   const active = page === 'service' ? '/services' : '/' + page;
   const navLink = ([label, url]: string[]) => <a key={url} aria-current={active === url ? 'page' : undefined} href={url}>{label}</a>;
   return <header className="t-header">
@@ -60,9 +61,9 @@ export function CoastalNav({page, accounts}: {page: string; accounts: boolean}) 
       <Brand/>
       <nav aria-label="Main navigation"><ServiceMenu current={active === '/services'}/>{links.map(navLink)}</nav>
       <div className="t-actions">
-        {accounts ? <a className="t-phone" aria-label="My property" href="/portal"><UserRound size={19}/><span>My property</span></a> :
+        {page==='book' && !accounts ? null : accounts ? <a className="t-phone" aria-label="My property" href="/portal"><UserRound size={19}/><span>My property</span></a> :
           <a className="t-phone" href={'tel:' + CONTACT.tel} aria-label={'Call Trios ' + CONTACT.phone}><Phone size={18}/><span>(709) 470-0727</span></a>}
-        <a className="t-btn t-nav-quote" href="/book">Get a quote <ArrowUpRight size={18}/></a>
+        {page==='book' ? <a className="t-btn t-nav-quote" href={'tel:'+CONTACT.tel}>Call Trios <Phone size={16}/></a> : <a className="t-btn t-nav-quote" href={quote}>Get a quote <ArrowUpRight size={18}/></a>}
         <Sheet><SheetTrigger asChild><button className="t-hamburger" type="button" aria-label="Open menu"><Menu size={25}/></button></SheetTrigger>
           <SheetContent className="trios-mobile-drawer t-drawer" aria-describedby={undefined}>
             <SheetTitle className="t-drawer-title">Explore Trios</SheetTitle>
@@ -70,7 +71,7 @@ export function CoastalNav({page, accounts}: {page: string; accounts: boolean}) 
               {[['All services','/services'],...links, ...(accounts ? [['My property','/portal']] : [])].map(navLink)}
             </nav>
             <div className="t-drawer-bottom">
-              <a className="t-btn" href="/book">Get a quote <ArrowUpRight size={18}/></a>
+              {page !== 'book' && <a className="t-btn" href={quote}>Get a quote <ArrowUpRight size={18}/></a>}
               <a href={'tel:'+CONTACT.tel}><Phone size={18}/> {CONTACT.phone}</a>
             </div>
           </SheetContent>

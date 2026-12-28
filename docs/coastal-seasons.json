@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "id": "trios-coastal-seasons",
+    "name": "Trios service discovery and enquiries",
+    "mode": "screen-production",
+    "objective": "Help local customers find and request the right services without requiring an account.",
+    "audience": "Residents of St. John’s and nearby communities, including people arranging a move.",
+    "governing_idea": "Four service scenes connect the work customers see to the quote they can prepare.",
+    "status": "implementation"
+  },
+  "creative_system": {
+    "visual_thesis": "A home through the seasons on the Avalon Peninsula. Place the job on the right at wide sizes and above the text on phones.",
+    "palette": {
+      "dominant": [
+        "#062f34",
+        "#ffffff"
+      ],
+      "accent": [
+        "#cbf66b",
+        "#0c5356"
+      ]
+    },
+    "typography": "DM Sans with Lora italic for seasonal headlines",
+    "motion": "Manual slide changes, a brief snow drift, reduced motion support and on-demand silent film.",
+    "invariants": [
+      "Use the complete supplied Trios wordmark.",
+      "Use real service scope and seasonal estimates from lib/catalog.ts.",
+      "Show a contact choice without implying transmission or a confirmed booking."
+    ]
+  },
+  "assets": [
+    {
+      "id": "autumn",
+      "type": "image",
+      "source": "public/scenes/autumn.webp",
+      "sha256": "34a8d8bb840a2a9e29d7656f4a966a5422ee4595aef70c1d34bc3aa61ec71688",
+      "role": "Illustrative commercial scene",
+      "rights_status": "Generated for this release. Fictional service illustration.",
+      "provider": "OpenAI ImageGen",
+      "date": "2026-12-28",
+      "description": "Raking leaves in a garden",
+      "format": "WebP",
+      "prompt": "Premium advertising photographic still, wide 2:1 naturalistic autumn scene. St John's Newfoundland residential garden in October with a deep blue clapboard house and white-trimmed wooden porch softly visible out of focus in the right background, deep honey sun shining through red and gold maple canopy, beautiful Atlantic light, floating little leaf shapes backlit in the air. Close to ground looking along a gravel path through the garden, a broad black fan rake on a natural wooden handle leaning into a textured pile of freshly raked vibrant red orange and rich copper maple leaves, a neat folded open unmarked brown kraft yard waste bag just beyond next to the rake, garden tools the focal point in middle to right. Real, candid, very specific, tactile. Dark teal-green spruce shadow on left side, shallow depth of field, rich saturation and organic golden backlight, quiet elegance of a freshly tended yard. Balanced cinematic 35mm photography, subtle film grain, image only. No people, no logos no signs no lettering or text no collage no UI."
+    },
+    {
+      "id": "lawn",
+      "type": "image",
+      "source": "public/scenes/lawn.webp",
+      "sha256": "83198aa10a6b01f875b4cebb8a1a54987c20a2710e1666d2fabf04b033d8f4a9",
+      "role": "Illustrative commercial scene",
+      "rights_status": "Generated for this release. Fictional service illustration.",
+      "provider": "OpenAI ImageGen",
+      "date": "2026-12-28",
+      "description": "Mowing a coastal lawn at sunset",
+      "format": "WebP",
+      "prompt": "Create one naturalistic premium advertising photograph only, edge to edge panoramic 2.4:1 very wide landscape, cinematic live action. A professional mowing a beautifully striped lush vivid green lawn in the garden of a charming soft blue gabled clapboard home with white-trimmed sash windows, porch, hydrangeas and white pickets on the far right, distant blue Atlantic harbour and hills around St. John's Newfoundland in the background at golden hour on a summer evening. Low side perspective with morning-like warm flares and sun through the leaves backlighting tiny specks of clippings, soft distant details but exquisitely crisp striped grass textures, true proportions. One anonymous adult male worker seen from behind in three-quarter profile in a tucked-in petrol teal short-sleeved polo shirt, dark work pants, dark baseball cap and sturdy dark boots, both hands pushing a compact bright red-orange professional walk-behind rotary mower rightward across the lawn. Full figure head to boots centered at 68 percent width from left, 55 percent image height, mower fully visible to the right at 80% width. Dramatic oblique lawn stripes sweeping toward the camera. Leave the LEFT 47 percent naturally dark, shaded pine trees and a more shaded patch of lawn as quiet negative space. Colour grade deep shadow greens, luscious bright sunlit green grass, soft apricot highlights, hints of coastal blue sky. Distinct Newfoundlander summer character. No written text or logos or signage or graphics or UI, not a collage, no other people or vehicles."
+    },
+    {
+      "id": "snow",
+      "type": "image",
+      "source": "public/scenes/snow.webp",
+      "sha256": "e76a11acc34c4652af952412b73bd6b9371e20c430f87480e8c3ab58789e6c72",
+      "role": "Illustrative commercial scene",
+      "rights_status": "Generated for this release. Fictional service illustration.",
+      "provider": "OpenAI ImageGen",
+      "date": "2026-12-28",
+      "description": "Snow blowing at blue hour",
+      "format": "WebP",
+      "prompt": "Make one extraordinary photoreal, cinematic winter commercial still, a sweeping panoramic outdoor scene for a Newfoundland property care company homepage. Edge to edge photograph only. Very wide landscape 2.4:1 aspect ratio, cinematic anamorphic horizontal. Beautifully framed, tack sharp with editorial film grain, high resolution. A residential driveway being cleared at blue hour in St. John's Newfoundland just after snowfall, snow-draped North Atlantic gabled wooden clapboard homes painted rich blue and soft red with white trim, warm glowing amber windows and porch lights on the right, snow-covered spruce forest on the left, a pale apricot and cornflower blue streak of sunset through the snow. In the right-hand third of the frame a single adult worker seen in three-quarter back view from low side angle, dark deep petrol teal work jacket, dark knit beanie, gloves, black snow boots, both hands correctly on handlebars, briskly pushing a vivid orange-red heavy-duty two-stage walk-behind snow blower to the right, diagonally away from the camera toward a warmly lit home. A wonderfully dynamic arcing plume of real loose white snow sprays from the outlet chute toward the far right onto a bank, warm light catches powder in the air, sparkling backlit snow, natural physics. A cleared dark wet swath of driveway leads toward the snow blower. Snow banks, fresh tracks. A few softly defocused falling snowflakes close to the lens. Rich deep indigo and dark teal-blue shadows, luminous icy cyan snow, copper-orange accents. COMPOSITION CRITICAL: full figure head to boots fits in middle 56% of picture height, centered at 68 percent of image width. The machine fully visible directly right of him, at 80 percent width. Leave the entire LEFT 46 percent naturally dark, atmospheric and low detail (shadowed blue snow banks, softly blurred dark tall pines), for copy to be added later. Concentrate lights, homes, action only in the right half. The snow blower and person are the heroes, fully visible together even if top and bottom cropped. Feel like a frame from a live action high-end advertising shoot, rugged, candid, generous, real and inviting. No text whatsoever, no lettering, no branding, no graphics, no watermarks, no collage, no UI, no other people, no cars, no visible faces."
+    },
+    {
+      "id": "dm-sans",
+      "type": "font",
+      "source": "app/fonts/dm-sans.woff2",
+      "sha256": "1bb6b63b6ed0c19c6409557d6c926b6f391f8b17a0d1fcf26e8635d69433f876",
+      "role": "Local typeface",
+      "rights_status": "SIL Open Font License. See app/fonts.",
+      "provider": "Fontsource Variable 6.0.1"
+    },
+    {
+      "id": "lora-italic",
+      "type": "font",
+      "source": "app/fonts/lora-italic.woff2",
+      "sha256": "66fd2642bd5e27338b8943e56cc85b6699550d78cee15666c0d8de440856d1be",
+      "role": "Local typeface",
+      "rights_status": "SIL Open Font License. See app/fonts.",
+      "provider": "Fontsource Variable 6.0.1"
+    },
+    {
+      "id": "film",
+      "type": "video",
+      "source": "docs/cinematic-home-production.json",
+      "role": "User-initiated playback",
+      "rights_status": "Unchanged existing Trios asset"
+    },
+    {
+      "id": "brand",
+      "type": "image",
+      "source": "public/brand/trios-logo.png",
+      "role": "Header and footer identity",
+      "rights_status": "Unchanged existing Trios asset"
+    }
+  ],
+  "elements": [],
+  "scenes": [],
+  "shots": [],
+  "screens": [
+    "/",
+    "/services",
+    "/services/[slug]",
+    "/plans",
+    "/areas",
+    "/moving",
+    "/planner",
+    "/book",
+    "/contact",
+    "/sign-in"
+  ],
+  "deliverables": [
+    {
+      "name": "Trios responsive customer site",
+      "target": "https://triosservices.com",
+      "runtime": "Vercel Next.js",
+      "verification": "npm run verify and the PR deployment checks"
+    }
+  ],
+  "rights_and_claims": [
+    "Illustrative images and film do not represent individual staff, endorsements or completed customer jobs.",
+    "No price, staffing, transport or scheduling terms have been changed."
+  ],
+  "qa": {
+    "required_gates": [
+      "Production build",
+      "Typecheck",
+      "Regression tests",
+      "Review on a small phone and desktop",
+      "Check guest draft and phone paths before release"
+    ],
+    "review_notes": [
+      "Full guest flow checked on preview with fictional data. No external messages sent."
+    ]
+  },
+  "gates": [],
+  "assumptions": [
+    "Phone and email requests remain available in the absence of online account services."
+  ],
+  "open_questions": [],
+  "risks": [
+    "Large inventories require customer paste or attachment. An email app and an explicit Send are needed for email delivery."
+  ]
+}

@@ -1,11 +1,12 @@
 'use client';
 
+import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft, MapPin, Play, Snowflake, Leaf, Wind, Truck, X } from 'lucide-react';
 
 const chapters = [
   {
-    label: 'Snow clearing', short: 'Snow', icon: Snowflake, image: '/scenes/snow.webp', focal: '73%',
+    label: 'Snow clearing', short: 'Snow', icon: Snowflake, image: '/scenes/snow.webp', focal: '80%',
     heading: 'Property care,', emphasis: 'all year round.',
     copy: 'Snow clearing, lawn care, seasonal cleanups and moving help for homes in St. John’s and nearby communities.',
     action: 'Get a quote', url: '/book?service=snow',
@@ -55,7 +56,7 @@ function Film() {
   </>;
 }
 
-export function CinematicHero() {
+export function CinematicHero({quote}: {quote:string}) {
   const [index, select] = useState(0);
   const start = useRef<{x:number; y:number} | null>(null);
   const slide = chapters[index];
@@ -67,7 +68,7 @@ export function CinematicHero() {
       start.current = null;
     }}>
     <div className="coast-media" aria-hidden="true" key={slide.image}>
-      <img src={slide.image} fetchPriority="high" alt="" style={{objectPosition:slide.focal + ' center'}} onError={e => {
+      <Image fill unoptimized loading="eager" src={slide.image} fetchPriority="high" alt="" style={{objectPosition:slide.focal + ' center'}} onError={e => {
         if(!e.currentTarget.src.endsWith('/films/trios-seasons-poster-v1.webp')) e.currentTarget.src = '/films/trios-seasons-poster-v1.webp';
       }}/>
       {index === 0 && <div className="coast-flurries"/>}
@@ -80,7 +81,7 @@ export function CinematicHero() {
           <p>{slide.copy}</p></div>
         </div>
         <div className="coast-ctas">
-          <a className="t-btn t-lime" href={slide.url}>{slide.action} <ArrowRight size={20}/></a>
+          <a className="t-btn t-lime" href={index === 0 && quote !== '/book' ? quote : slide.url}>{slide.action} <ArrowRight size={20}/></a>
           <Film/>
         </div>
       </div>

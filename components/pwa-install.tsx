@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Download, Share2, X } from "lucide-react";
 
 type InstallChoice = { outcome: "accepted" | "dismissed"; platform: string };
@@ -50,6 +51,7 @@ function rememberDismissal() {
 }
 
 export function PwaInstall() {
+  const [showGuide, setShowGuide] = useState(false);
   const [platform, setPlatform] = useState<"chromium" | "apple" | "manual" | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
 
@@ -139,6 +141,16 @@ export function PwaInstall() {
   };
 
   if (!platform) return null;
+
+  // Do not cover quote controls or interrupt browsing with an install prompt.
+  const footer = document.getElementById('install-trios');
+  if (footer && !showGuide) {
+    return createPortal(
+      <button className="t-install" type="button" onClick={() => setShowGuide(true)}>
+        <Download size={18} aria-hidden="true" /> Install Trios
+      </button>, footer
+    );
+  }
 
   return (
     <aside
