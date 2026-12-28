@@ -4,10 +4,10 @@ import { build } from 'esbuild';
 import { readFileSync, existsSync } from 'node:fs';
 
 const bundled = await build({
-  stdin: { contents: "export * from './lib/service-finder'; export * from './lib/catalog'; export * from './lib/social-preview'; export { default as routes } from './app/sitemap';", resolveDir: process.cwd(), loader: 'ts' },
+  stdin: { contents: "export * from './lib/service-finder'; export * from './lib/season-film'; export * from './lib/catalog'; export * from './lib/social-preview'; export { default as routes } from './app/sitemap';", resolveDir: process.cwd(), loader: 'ts' },
   bundle:true, platform:'node', format:'esm', write:false, tsconfig:'tsconfig.json'
 });
-const {groups, findServices, cleanSelection, draftLink, servicePath, quoteURL, SERVICES, CONTACT, routes, siteOrigin} =
+const {reel,chapters,filmPosition,groups, findServices, cleanSelection, draftLink, servicePath, quoteURL, SERVICES, CONTACT, routes, siteOrigin} =
   await import('data:text/javascript;base64,' + Buffer.from(bundled.outputFiles[0].contents).toString('base64'));
 
 test('each service has one family, one real destination and one canonical sitemap entry',()=>{
@@ -58,9 +58,35 @@ test('long move inventories are never silently truncated in a mail link',()=>{
   assert.match(message,/attach/i);
 });
 
-test('all four hero scenes are local, with both mobile and desktop film available',()=>{
-  const hero=readFileSync('components/cinematic-hero.tsx','utf8');
-  const media=[...hero.matchAll(/(?:image: '|src=")(\/[^"']+\.(?:webp|mp4))/g)].map(m=>m[1]);
-  assert.equal(media.length,6);
-  for (const file of media) assert.ok(existsSync('public'+file),file);
+test('the film, fallback, poster and all four service images are local',()=>{
+  const home = readFileSync('components/home-page.tsx','utf8');
+  const images = [...home.matchAll(/image: *'(\/[^']+\.webp)'/g)].map(m=>m[1]);
+  assert.equal(images.length,4);
+  const sources=[...images,reel.wide,reel.tall,reel.light,reel.poster,'/films/trios-seasons-v1.mp4'];
+  for (const file of sources) assert.ok(existsSync('public'+file),file);
+  for (const file of [reel.wide,reel.tall]) {
+    const bytes=readFileSync('public'+file);
+    assert.ok(bytes.indexOf('moov')>=0 && bytes.indexOf('moov')<bytes.indexOf('mdat'),'fast start');
+    assert.ok(bytes.includes(Buffer.from('avc1')));
+    assert.ok(bytes.length<(file===reel.tall?2400000:4400000));
+  }
+});
+
+test('film labels and progress follow each measured edit at 24 fps',()=>{
+  assert.deepEqual(chapters.map(c=>c.frame),[0,59,118,183,237]);
+  for(let frame=0;frame<361;frame++) {
+    const {index,fraction}=filmPosition(frame/24);
+    assert.equal(index,frame<59?0:frame<118?1:frame<183?2:frame<237?3:4);
+    assert.ok(fraction>=0 && fraction<1);
+  }
+  assert.equal(chapters[filmPosition(308/24).index].label,'Moving');
+  assert.deepEqual(filmPosition(361/24),{index:4,fraction:1});
+  assert.deepEqual(filmPosition(0),{index:0,fraction:0});
+});
+
+test('the frame clock stays in range at the beginning, end and after a loop',()=>{
+  assert.deepEqual(filmPosition(-0.1),{index:0,fraction:0});
+  assert.deepEqual(filmPosition(16),{index:4,fraction:1});
+  assert.deepEqual(filmPosition(59/48),{index:0,fraction:0.5});
+  assert.deepEqual(filmPosition(118/24),{index:2,fraction:0});
 });

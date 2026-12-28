@@ -54,9 +54,18 @@ function ServiceMenu({ current }: { current: boolean }) {
 }
 
 export function CoastalNav({page, accounts, quote}: {page: string; accounts: boolean; quote:string}) {
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = header.current;
+    if (page !== 'home' || !element) return;
+    const paint = () => element.toggleAttribute('data-scrolled', window.scrollY > 22);
+    paint();
+    window.addEventListener('scroll', paint, {passive:true});
+    return () => window.removeEventListener('scroll',paint);
+  },[page]);
   const active = page === 'service' ? '/services' : '/' + page;
   const navLink = ([label, url]: string[]) => <a key={url} aria-current={active === url ? 'page' : undefined} href={url}>{label}</a>;
-  return <header className="t-header">
+  return <header ref={header} className="t-header">
     <div className="t-width t-nav">
       <Brand/>
       <nav aria-label="Main navigation"><ServiceMenu current={active === '/services'}/>{links.map(navLink)}</nav>

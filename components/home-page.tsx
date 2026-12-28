@@ -6,13 +6,12 @@ import type { Shortlist } from './use-shortlist';
 import { ArrowUpRight, ArrowRight, Plus, Check, MapPin, Phone, ChevronDown, Snowflake, CalendarDays } from 'lucide-react';
 import { AREAS, SERVICES, CONTACT, SEASON } from '@/lib/catalog';
 import { servicePath } from '@/lib/service-finder';
-import { ServiceIcon } from './shared';
 import { PublicFAQ } from './public-care-tools';
 import { CinematicHero } from './cinematic-hero';
 
 const features = [
-  {id:'snow', title:'Snow clearing', image:'/winter-hero.webp', text:'Driveways, walkways and ice control.'},
-  {id:'lawn', title:'Lawn care', image:'/summer-lawn.webp', text:'Mowing, edging and path cleanup.'},
+  {id:'snow', title:'Snow clearing', image:'/scenes/snow.webp', text:'Driveways, walkways and ice control.'},
+  {id:'lawn', title:'Lawn care', image:'/scenes/lawn.webp', text:'Mowing, edging and path cleanup.'},
   {id:'fall', title:'Fall cleanup', image:'/scenes/autumn.webp', text:'Leaf collection and garden cleanup.'},
   {id:'moving', title:'Moving services', image:'/moving-hero.webp', text:'From loading help to a full move.'},
 ];
@@ -22,18 +21,16 @@ function QuickQuote({shortlist}:{shortlist: Shortlist}) {
   const options = SERVICES.filter(s => !selected.includes(s.id));
   return <section className="t-width t-section" id="care-for-every-season" aria-labelledby="find-heading">
     <div className="t-section-head">
-      <div><div className="t-label">Our services</div><h2 id="find-heading">How can we help?</h2></div>
+      <div><div className="t-label">Our services</div><h2 id="find-heading">Care for every season.</h2></div>
       <Link className="t-link" href="/services" prefetch={false}>View all {SERVICES.length} services <ArrowUpRight size={18}/></Link>
     </div>
     <div className="t-cards">{features.map(f => {
       const added = selected.includes(f.id);
-      const item = SERVICES.find(s => s.id === f.id)!;
-      return <article key={f.id} className="t-card">
+      return <article key={f.id} className="reel-card">
         <a href={servicePath(f.id)}>
-          <div className="t-card-photo"><Image fill sizes="(max-width: 1030px) 45vw, (max-width: 1700px) 21vw, 360px" src={f.image} alt=""/>
-            <span><ServiceIcon name={item.icon} size={24}/></span>
-          </div>
-          <h3>{f.title}<ArrowUpRight size={22}/></h3>
+          <Image fill unoptimized loading="lazy" fetchPriority="low" src={f.image} alt=""/>
+          <span className="reel-arrow"><ArrowUpRight size={21}/></span>
+          <h3>{f.title}</h3>
         </a>
         <p>{f.text}</p>
         <button type="button" aria-label={(added ? 'Remove ' : 'Add ') + f.title + (added ? ' from quote' : ' to quote')} aria-pressed={added} onClick={()=>toggle(f.id)}>
@@ -63,13 +60,13 @@ function QuickQuote({shortlist}:{shortlist: Shortlist}) {
 export function Home({shortlist}: {shortlist: Shortlist}) {
   return <div className="t-home">
     <CinematicHero quote={shortlist.href}/>
-    <QuickQuote shortlist={shortlist}/>
+    <div className="reel-discovery"><QuickQuote shortlist={shortlist}/></div>
     <section className="t-winter">
-      <Image unoptimized width={1920} height={1080} src="/films/trios-seasons-poster-v1.webp" loading="lazy" alt="A snowblower clearing a driveway near the coast"/>
+      <Image unoptimized width={1672} height={941} src="/winter-hero.webp" loading="lazy" alt="A snow-covered home and driveway"/>
       <div className="t-winter-copy">
         <div className="t-label"><Snowflake size={19}/> Winter care</div>
-        <h2>Start with your<br/><em>driveway.</em></h2>
-        <p>Seasonal snow clearing starts at $599 for a single driveway. Compare sizes and add salting or walkways for assessment.</p>
+        <h2>Snow clearing<br/>from <em>$599</em></h2>
+        <p>That covers a single driveway for the season. Compare driveway sizes, add salting or ask about walkway clearing.</p>
         <p className="t-dates"><CalendarDays size={19}/> {SEASON}</p>
         <a href="/plans#winter-estimate" className="t-btn t-lime">Estimate winter care <ArrowRight size={19}/></a>
       </div>
