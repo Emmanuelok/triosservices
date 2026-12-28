@@ -28,7 +28,7 @@ function QuickQuote({shortlist}:{shortlist: Shortlist}) {
       const added = selected.includes(f.id);
       return <article key={f.id} className="reel-card">
         <a href={servicePath(f.id)}>
-          <Image fill sizes="(max-width: 1030px) 56vw, (max-width: 1700px) 32vw, 530px" src={f.image} alt=""/>
+          <Image fill unoptimized loading="lazy" fetchPriority="low" src={f.image} alt=""/>
           <span className="reel-arrow"><ArrowUpRight size={21}/></span>
           <h3>{f.title}</h3>
         </a>
@@ -66,7 +66,7 @@ export function Home({shortlist}: {shortlist: Shortlist}) {
       <div className="t-winter-copy">
         <div className="t-label"><Snowflake size={19}/> Winter care</div>
         <h2>Snow clearing<br/>from <em>$599</em></h2>
-        <p>The starting price covers one single driveway for the season. Compare driveway sizes, add salting or ask about walkway clearing.</p>
+        <p>That covers a single driveway for the season. Compare driveway sizes, add salting or ask about walkway clearing.</p>
         <p className="t-dates"><CalendarDays size={19}/> {SEASON}</p>
         <a href="/plans#winter-estimate" className="t-btn t-lime">Estimate winter care <ArrowRight size={19}/></a>
       </div>

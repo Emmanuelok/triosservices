@@ -8,7 +8,7 @@
 }
 .site-page-home .t-header {
   margin-bottom:calc(-1 * var(--t-height));
-  background:rgb(4 22 25 / 96%);
+  background:var(--avalon-night);
   color:#fff;
   transition:background .3s ease;
   box-shadow:none;
@@ -216,7 +216,7 @@ html:has(.avalon-viewer[open]) {overflow:hidden}
 }
 .reel-card a {display:block;margin-top:auto;color:white}
 .reel-card a::before,.reel-card a::after {position:absolute;inset:0;content:""}
-.reel-card a::before {z-index:-1;background:linear-gradient(0deg,#041213fa,#071a1be8 18%,#061b1d80 43%,#09161400 73%)}
+.reel-card a::before {z-index:-1;background:linear-gradient(0deg,#041213fa,#071a1be8 18%,#061b1d94 43%,#09161400 73%)}
 .reel-card img {z-index:-2;object-fit:cover;object-position:74% center}
 .reel-card:first-child img {object-position:72% center}
 .reel-card:nth-child(2) img {object-position:68% center}
@@ -278,7 +278,7 @@ html:has(.avalon-viewer[open]) {overflow:hidden}
   .reel-card h3 {font-size:clamp(18px,4.7vw,23px)}
   .reel-card p {font-size:13px;min-height:4.2em;margin-bottom:8px}
   .reel-card button {font-size:13px;font-weight:580}
-  .reel-card a::before {background:linear-gradient(0deg,#041718fc,#041718dc 38%,#02181522 77%)}
+  .reel-card a::before {background:linear-gradient(0deg,#041718fc,#041718dc 38%,#061b1d9c 56%,#02181522 78%)}
 }
 @media(max-width:374px) {
   .reel-discovery .t-cards {grid-template-columns:1fr}
