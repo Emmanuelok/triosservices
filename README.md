@@ -28,7 +28,9 @@ The public site works with no account connection. Select services on the homepag
 
 A customer reviews the draft and chooses phone or email. A mail link opens the customer’s own email software. It never confirms delivery. Above the 1,800-character encoded link limit, the customer can copy or download the complete request and paste or attach it. The contact page also provides a copy option. No account, database or mail-provider change is required for this flow. The existing authenticated submission path remains gated by the readiness check.
 
-The seasonal image and font record is in [docs/coastal-seasons.json](docs/coastal-seasons.json). The older [film record](docs/cinematic-home-production.json) documents the original footage. The current homepage loads it only when requested.
+The homepage opens with the original Trios film. [The asset record](docs/coastal-seasons.json) covers the graded 1080p and portrait editions, service images and fonts. The [source film record](docs/cinematic-home-production.json) covers the original six shots. Progress follows the actual playback position. Update the frame numbers in `lib/season-film.ts` if the edit changes. Use new versioned filenames for replacement media because the video directory is cached as immutable.
+
+The poster remains visible if autoplay is blocked. Reduced motion or data saving prevents automatic video requests. Test play and pause, off-screen suspension, jumping between scenes, rotating the device, opening the full-film viewer and returning to the quote builder.
 
 ## Local development
 

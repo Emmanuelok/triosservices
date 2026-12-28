@@ -6,23 +6,23 @@
     "mode": "screen-production",
     "objective": "Help local customers find and request the right services without requiring an account.",
     "audience": "Residents of St. John’s and nearby communities, including people arranging a move.",
-    "governing_idea": "Four service scenes connect the work customers see to the quote they can prepare.",
+    "governing_idea": "A single coastal home through six scenes of seasonal care and moving, with one path to a quote.",
     "status": "implementation"
   },
   "creative_system": {
-    "visual_thesis": "A home through the seasons on the Avalon Peninsula. Place the job on the right at wide sizes and above the text on phones.",
+    "visual_thesis": "The original film opens behind a transparent navigation bar. Portrait and widescreen edits share the same timeline. The work stays clear of the main headline. Four service photographs lead into the quote form.",
     "palette": {
       "dominant": [
-        "#062f34",
+        "#041619",
         "#ffffff"
       ],
       "accent": [
-        "#cbf66b",
+        "#d4fa7b",
         "#0c5356"
       ]
     },
-    "typography": "DM Sans with Lora italic for seasonal headlines",
-    "motion": "Manual slide changes, a brief snow drift, reduced motion support and on-demand silent film.",
+    "typography": "DM Sans for the title, navigation, chapter labels and copy. Lora italic for editorial details.",
+    "motion": "Silent, inline playback with pause, chapter selection and a separate full-film viewer. The film stops off screen and in background tabs. Reduced motion and data saving require an explicit choice to load video.",
     "invariants": [
       "Use the complete supplied Trios wordmark.",
       "Use real service scope and seasonal estimates from lib/catalog.ts.",
@@ -91,7 +91,7 @@
       "id": "film",
       "type": "video",
       "source": "docs/cinematic-home-production.json",
-      "role": "User-initiated playback",
+      "role": "Source film with the original two encodes retained for low data and manual fallback.",
       "rights_status": "Unchanged existing Trios asset"
     },
     {
@@ -100,11 +100,78 @@
       "source": "public/brand/trios-logo.png",
       "role": "Header and footer identity",
       "rights_status": "Unchanged existing Trios asset"
+    },
+    {
+      "id": "avalon-hd",
+      "source": "public/films/avalon-hd-v2.mp4",
+      "type": "video",
+      "role": "Wide background and full film",
+      "rights_status": "Derived from existing Trios footage in docs/cinematic-home-production.json",
+      "master_sha256": "7e3980eac7ece08c61825805e2d6e4e82dc0edd241c84c52f75862c9e5383a94",
+      "sha256": "b6ad7dc2a17217f92f61be7b6694cc1e7862c06df8cdef65edc48c344e42552f",
+      "resolution": "1920x1080",
+      "bytes": 4054563,
+      "frames": 361,
+      "fps": 24,
+      "format": "H.264 MP4, fast start, silent",
+      "treatment": "Warm highlights and cooler shadows. Original shot order and duration preserved."
+    },
+    {
+      "id": "avalon-portrait",
+      "source": "public/films/avalon-portrait-v2.mp4",
+      "type": "video",
+      "role": "Portrait background, reframed for each cut",
+      "rights_status": "Derived from existing Trios footage in docs/cinematic-home-production.json",
+      "master_sha256": "7e3980eac7ece08c61825805e2d6e4e82dc0edd241c84c52f75862c9e5383a94",
+      "sha256": "005d48ccf4a0fc97251566c7cc8afc8c436a00488da0285df20f0c5dd189995c",
+      "resolution": "768x960",
+      "bytes": 2164442,
+      "frames": 361,
+      "fps": 24,
+      "format": "H.264 MP4, fast start, silent",
+      "treatment": "Warm highlights and cooler shadows. Original shot order and duration preserved."
     }
   ],
   "elements": [],
   "scenes": [],
-  "shots": [],
+  "shots": [
+    {
+      "id": "shot-1",
+      "description": "Driveway",
+      "start_frame": 0,
+      "chapter": 1
+    },
+    {
+      "id": "shot-2",
+      "description": "Lawn",
+      "start_frame": 59,
+      "chapter": 2
+    },
+    {
+      "id": "shot-3",
+      "description": "Yard cleanup",
+      "start_frame": 118,
+      "chapter": 3
+    },
+    {
+      "id": "shot-4",
+      "description": "Windows",
+      "start_frame": 183,
+      "chapter": 4
+    },
+    {
+      "id": "shot-5",
+      "description": "Packing",
+      "start_frame": 237,
+      "chapter": 5
+    },
+    {
+      "id": "shot-6",
+      "description": "Front porch",
+      "start_frame": 308,
+      "chapter": 5
+    }
+  ],
   "screens": [
     "/",
     "/services",

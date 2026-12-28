@@ -11,8 +11,8 @@ import "./workflow-upgrade.css";
 import "./moving-upgrade.css";
 import "./moving-intake.css";
 import "./moving-workspace.css";
-import "./cinematic-home.css";
 import "./coastal.css";
+import "./cinematic-home.css";
 import localFont from "next/font/local";
 
 const sans = localFont({src: "./fonts/dm-sans.woff2", weight: "100 1000", variable: "--trios-sans", display: "swap"});
