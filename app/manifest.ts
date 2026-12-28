@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Trios Snow and Mowing Inc.",
     short_name: "Trios",
     description:
-      "Book and manage year-round property care and moving services in St. John’s.",
+      "Request a quote for year-round property care and moving services in St. John’s.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -53,10 +53,10 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }],
       },
       {
-        name: "My property",
-        short_name: "My property",
-        description: "Open your private Trios property account.",
-        url: "/portal",
+        name: "Contact Trios",
+        short_name: "Contact Trios",
+        description: "Discuss your request by phone or email.",
+        url: "/contact",
         icons: [{ src: "/pwa/icon-192.png", sizes: "192x192" }],
       },
     ],

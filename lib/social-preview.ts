@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const siteOrigin = "https://triosservices.vercel.app";
+export const siteOrigin = "https://triosservices.com";
 export const socialTitle = "Trios Snow and Mowing Inc. | Property care & moving, all year";
 export const socialDescription = "Snow clearing, lawn care, seasonal property services and four tiers of moving help in St. John's. Plan your care or next move with Trios Snow and Mowing Inc.";
 export const socialImage = {

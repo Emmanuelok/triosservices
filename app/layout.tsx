@@ -12,6 +12,11 @@ import "./moving-upgrade.css";
 import "./moving-intake.css";
 import "./moving-workspace.css";
 import "./cinematic-home.css";
+import "./coastal.css";
+import localFont from "next/font/local";
+
+const sans = localFont({src: "./fonts/dm-sans.woff2", weight: "100 1000", variable: "--trios-sans", display: "swap"});
+const serif = localFont({src: "./fonts/lora-italic.woff2", weight: "400 700", style: "italic", variable: "--trios-serif", display: "swap", preload: false});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -51,5 +56,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en-CA"><body>{children}<PwaInstall /></body></html>;
+  return <html lang="en-CA" className={sans.variable + " " + serif.variable}><body>{children}<PwaInstall /></body></html>;
 }

@@ -1,28 +1,92 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowUpRight, ArrowRight, Snowflake, CalendarDays, MapPin, ClipboardCheck, House, Phone, Check, SlidersHorizontal } from 'lucide-react';
-import { SERVICES, CONTACT, SEASON } from '@/lib/catalog';
-import { Pick, ServiceIcon } from './shared';
-import { MovingFeatureBand } from './moving-public';
-import { SeasonalExplorer, PublicFAQ, CareProcess } from './public-care-tools';
+import Link from 'next/link';
+import Image from 'next/image';
+import type { Shortlist } from './use-shortlist';
+import { ArrowUpRight, ArrowRight, Plus, Check, MapPin, Phone, ChevronDown, Snowflake, CalendarDays } from 'lucide-react';
+import { AREAS, SERVICES, CONTACT, SEASON } from '@/lib/catalog';
+import { servicePath } from '@/lib/service-finder';
+import { ServiceIcon } from './shared';
+import { PublicFAQ } from './public-care-tools';
 import { CinematicHero } from './cinematic-hero';
 
-export function Home() {
-  const [service, setService] = useState('snow');
-  const [postal, setPostal] = useState('');
-  return <div className="public-upgrade public-home">
-    <CinematicHero />
-    <section className="cinematic-request-band" aria-label="Start a property care request">
-      <div className="container"><form className="public-quote-start" action="/book"><div className="public-quote-intro"><House size={28} /><div><strong>Good care starts here.</strong><span>Tell us what your property needs.</span></div></div><div className="field"><label htmlFor="home-service">Choose your first service</label><Pick id="home-service" value={service} onChange={setService} label="Service" options={SERVICES.map(s => ({ value: s.id, label: s.name }))} /><input type="hidden" name="service" value={service} /></div><label htmlFor="home-postal">Postal code <span>(optional)</span><input id="home-postal" name="postal" autoComplete="postal-code" autoCapitalize="characters" spellCheck={false} placeholder="A1A 1A1" value={postal} onChange={e => setPostal(e.target.value.toUpperCase())} maxLength={7} pattern="[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTVWXYZabceghj-nprstvwxyz][ -]?[0-9][ABCEGHJ-NPRSTVWXYZabceghj-nprstvwxyz][0-9]" /></label><button className="button" type="submit">Start my request <ArrowRight size={21} /></button></form></div>
+const features = [
+  {id:'snow', title:'Snow clearing', image:'/winter-hero.webp', text:'Driveways, walkways and ice control.'},
+  {id:'lawn', title:'Lawn care', image:'/summer-lawn.webp', text:'Mowing, edging and path cleanup.'},
+  {id:'fall', title:'Fall cleanup', image:'/scenes/autumn.webp', text:'Leaf collection and garden cleanup.'},
+  {id:'moving', title:'Moving services', image:'/moving-hero.webp', text:'From loading help to a full move.'},
+];
+
+function QuickQuote({shortlist}:{shortlist: Shortlist}) {
+  const {selected, area, setArea, toggle, href} = shortlist;
+  const options = SERVICES.filter(s => !selected.includes(s.id));
+  return <section className="t-width t-section" id="care-for-every-season" aria-labelledby="find-heading">
+    <div className="t-section-head">
+      <div><div className="t-label">Our services</div><h2 id="find-heading">How can we help?</h2></div>
+      <Link className="t-link" href="/services" prefetch={false}>View all {SERVICES.length} services <ArrowUpRight size={18}/></Link>
+    </div>
+    <div className="t-cards">{features.map(f => {
+      const added = selected.includes(f.id);
+      const item = SERVICES.find(s => s.id === f.id)!;
+      return <article key={f.id} className="t-card">
+        <a href={servicePath(f.id)}>
+          <div className="t-card-photo"><Image fill sizes="(max-width: 1030px) 45vw, (max-width: 1700px) 21vw, 360px" src={f.image} alt=""/>
+            <span><ServiceIcon name={item.icon} size={24}/></span>
+          </div>
+          <h3>{f.title}<ArrowUpRight size={22}/></h3>
+        </a>
+        <p>{f.text}</p>
+        <button type="button" aria-label={(added ? 'Remove ' : 'Add ') + f.title + (added ? ' from quote' : ' to quote')} aria-pressed={added} onClick={()=>toggle(f.id)}>
+          {added ? <Check size={17}/> : <Plus size={17}/>}{added ? 'Added to quote' : 'Add to quote'}
+        </button>
+      </article>;
+    })}</div>
+    <div className="t-composer">
+      <div className="t-composer-row">
+        <div><h3>Build your quote</h3><p role="status">{selected.length ? selected.length + (selected.length === 1 ? ' service selected' : ' services selected') : 'Combine services in one request.'}</p></div>
+        <label><span className="sr-only">Add a service</span><Plus size={19}/><select value="" disabled={!options.length} onChange={e => {if (e.target.value) toggle(e.target.value);}}>
+          <option value="" disabled>{options.length ? 'Add a service' : 'All services selected'}</option>{options.map(s => <option value={s.id} key={s.id}>{s.name}</option>)}
+        </select><ChevronDown size={17}/></label>
+        <label><span className="sr-only">Choose your community</span><MapPin size={19}/><select value={area} onChange={e=>setArea(e.target.value)}>
+          <option value="">Your community</option>{AREAS.map(a => <option key={a}>{a}</option>)}
+        </select><ChevronDown size={17}/></label>
+        <a className="t-btn" href={href}>Continue <ArrowRight size={18}/></a>
+      </div>
+      {selected.length > 0 && <div className="t-picks">{selected.map(id => {
+        const s = SERVICES.find(item=>item.id === id)!;
+        return <button key={id} type="button" aria-label={'Remove '+s.name} onClick={()=>toggle(id)}>{s.name} <span aria-hidden="true">×</span></button>;
+      })}</div>}
+    </div>
+  </section>;
+}
+
+export function Home({shortlist}: {shortlist: Shortlist}) {
+  return <div className="t-home">
+    <CinematicHero quote={shortlist.href}/>
+    <QuickQuote shortlist={shortlist}/>
+    <section className="t-winter">
+      <Image unoptimized width={1920} height={1080} src="/films/trios-seasons-poster-v1.webp" loading="lazy" alt="A snowblower clearing a driveway near the coast"/>
+      <div className="t-winter-copy">
+        <div className="t-label"><Snowflake size={19}/> Winter care</div>
+        <h2>Start with your<br/><em>driveway.</em></h2>
+        <p>Seasonal snow clearing starts at $599 for a single driveway. Compare sizes and add salting or walkways for assessment.</p>
+        <p className="t-dates"><CalendarDays size={19}/> {SEASON}</p>
+        <a href="/plans#winter-estimate" className="t-btn t-lime">Estimate winter care <ArrowRight size={19}/></a>
+      </div>
     </section>
-    <div className="container public-value-strip"><span><MapPin size={23} />Locally focused</span><span><CalendarDays size={23} />One-time or seasonal</span><span><ClipboardCheck size={23} />Scope agreed first</span><span><House size={23} />Your home & next move</span></div>
-    <section className="container public-section"><div className="public-section-heading"><div><div className="eyebrow">MORE ROOM FOR EVERYDAY LIFE</div><h2>The essentials.<br /><span>All in good order.</span></h2></div><div><p>Choose the help you need now. Build on it as the seasons change.</p><a className="text-link" href="/services">Find & compare services <ArrowUpRight size={20} /></a></div></div><div className="public-feature-grid">{SERVICES.filter(s => ['snow', 'lawn', 'moving'].includes(s.id)).map(s => <article className="public-feature-service" key={s.id}><a href={'/services/' + s.id} className="public-feature-photo"><img src={s.image} width={1536} height={1024} loading="lazy" alt={s.id === 'moving' ? 'Boxes packed and ready for a home move' : s.id === 'snow' ? 'Snow surrounding a residential driveway' : 'A green lawn outside a coastal home'} /><span className="public-feature-category"><ServiceIcon name={s.icon} />{s.category} care</span></a><div className="public-feature-body"><h3><a href={'/services/' + s.id}>{s.name}</a></h3><p>{s.summary}</p><div><span>{s.price}{s.unit && <small> {s.unit}</small>}</span><a href={'/services/' + s.id} aria-label={'Learn about ' + s.name}><ArrowUpRight size={23} /></a></div></div></article>)}</div><div className="moving-home-planner"><SlidersHorizontal size={30} /><div><h3>One property plan. Your priorities.</h3><p>Combine moving, lawn care, seasonal work and cleaning in one quote request.</p></div><a className="button" href="/planner">Build my service mix <ArrowUpRight size={21} /></a></div><div className="public-winter-note"><Snowflake size={24} /><div><strong>Planning ahead for winter?</strong><span>{SEASON}. Explore your driveway options and available additions.</span></div><a href="/plans#winter-estimate" className="text-link">Compare winter options <ArrowRight size={20} /></a></div></section>
-    <section className="container public-section public-no-top"><MovingFeatureBand /></section>
-    <section className="public-season-background"><div className="container public-section"><SeasonalExplorer /></div></section>
-    <section className="container public-section"><CareProcess /></section>
-    <section className="public-account-band"><div className="container public-account-grid"><div><div className="eyebrow">LESS CHASING. MORE CLARITY.</div><h2>Your property story,<br />kept together.</h2><p>Keep the details that matter close at hand: your service requests, moving inventory, accepted quotes, scheduled care and visit records.</p><a className="button lime" href="/portal">Open my property account <ArrowUpRight size={22} /></a></div><div className="public-account-list">{[[House, 'Property details', 'Address, access needs and the notes you choose to share.'], [ClipboardCheck, 'Quotes & agreements', 'Review scope and pricing before accepting work.'], [CalendarDays, 'Visits & records', 'Follow agreed visits, completion notes and invoices.']].map(([Icon, title, copy]) => { const ItemIcon = Icon as typeof House; return <div key={String(title)}><ItemIcon size={25} /><span><strong>{String(title)}</strong><span>{String(copy)}</span></span><Check size={20} /></div>; })}</div></div></section>
-    <section className="container public-section"><PublicFAQ searchable={false} /></section>
-    <section className="container public-human-help"><div><Phone size={27} /><div><h3>Prefer to talk it through?</h3><p>Speak with Trios about your property and the services you have in mind.</p></div></div><a className="button outline" href={'tel:' + CONTACT.tel}>{CONTACT.phone}<ArrowUpRight size={21} /></a></section>
+    <section className="t-width t-section t-process">
+      <div className="t-section-head"><div><div className="t-label">How it works</div><h2>From quote to visit</h2></div>
+        <a className="t-link" href="/planner">Try the care planner <ArrowUpRight size={18}/></a>
+      </div>
+      <ol>{[
+        ['Choose the work', 'Pick one service or combine several. Add your location, timing and any access details the crew should know.'],
+        ['Ask for a quote', 'Review your details and send them by email, or call us. We’ll check your address and route availability.'],
+        ['Confirm the details', 'Review the written price, timing and payment terms with Trios before you agree to the work.'],
+      ].map(([title,copy],i)=><li key={title}><span>0{i+1}</span><h3>{title}</h3><p>{copy}</p></li>)}</ol>
+    </section>
+    <div className="t-home-faq public-upgrade"><div className="t-width">
+      <PublicFAQ title="Common questions" />
+      <div className="t-talk"><Phone size={23}/><span>Prefer to talk it through?</span><a href={'tel:'+CONTACT.tel}>{CONTACT.phone}</a></div>
+    </div></div>
   </div>;
 }
